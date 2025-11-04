@@ -1,4 +1,5 @@
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 public class Room {
     private int roomNumber;
@@ -9,6 +10,7 @@ public class Room {
     private int guests;
     private LocalDateTime checkInDate;
     private LocalDateTime checkOutDate;
+    private double totalAmount;
 
     public Room(int roomNumber, String roomType, double pricePerNight) {
         this.roomNumber = roomNumber;
@@ -25,39 +27,59 @@ public class Room {
     public int getGuests() { return guests; }
     public LocalDateTime getCheckInDate() { return checkInDate; }
     public LocalDateTime getCheckOutDate() { return checkOutDate; }
+    public void setGuestName(String guestName) {
+    this.guestName = guestName;
+}
 
-    public boolean isAvailable(LocalDateTime checkIn, LocalDateTime checkOut) {
-        if (!booked) return true;
-        return checkOut.isBefore(checkInDate) || checkIn.isAfter(checkOutDate);
-    }
+public void setGuests(int guests) {
+    this.guests = guests;
+}
+
+public void setCheckInDate(LocalDateTime checkInDate) {
+    this.checkInDate = checkInDate;
+}
+
+public void setCheckOutDate(LocalDateTime checkOutDate) {
+    this.checkOutDate = checkOutDate;
+}
+
+public void setTotalAmount(double totalAmount) {
+    this.totalAmount = totalAmount;
+}
+
+    public void setBooked(boolean booked) { this.booked = booked; }
 
     public void book(String guestName, int guests, LocalDateTime checkIn, LocalDateTime checkOut) {
+        this.booked = true;
         this.guestName = guestName;
         this.guests = guests;
         this.checkInDate = checkIn;
         this.checkOutDate = checkOut;
-        this.booked = true;
     }
 
     public void cancelBooking() {
-    this.booked = false;
-    this.guestName = null;
-    this.guests = 0;
-    this.checkInDate = null;
-    this.checkOutDate = null;
-    }
-   
-    public double getTotalAmount() {
-        long hours = java.time.temporal.ChronoUnit.HOURS.between(checkInDate, checkOutDate);
-        double amount = pricePerNight * (hours / 24.0) * guests;
-        return amount * 1.12;
+        this.booked = false;
+        this.guestName = null;
+        this.guests = 0;
+        this.checkInDate = null;
+        this.checkOutDate = null;
     }
 
-    @Override
-    public String toString() {
-        if (!booked) return "Room " + roomNumber + " (" + roomType + ") - Available";
-        return "Room " + roomNumber + " (" + roomType + ") - " + guestName + " | " +
-                guests + " guests | " + checkInDate + " to " + checkOutDate +
-                " | Total: ₹" + String.format("%.2f", getTotalAmount());
+    public double calculateTotal(LocalDateTime checkIn, LocalDateTime checkOut) {
+        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);
+        if (nights <= 0) nights = 1;
+        double total = nights * pricePerNight;
+        return total + total * 0.12; 
+    }
+
+    public double getTotalAmount() {
+        if (checkInDate == null || checkOutDate == null) return 0;
+        return calculateTotal(checkInDate, checkOutDate);
+    }
+
+    // check if room is available for given date range
+    public boolean isAvailable(LocalDateTime checkIn, LocalDateTime checkOut) {
+        if (!booked) return true;
+        return checkOut.isBefore(checkInDate) || checkIn.isAfter(checkOutDate);
     }
 }

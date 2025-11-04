@@ -1,6 +1,5 @@
-import java.util.ArrayList;
-import java.util.List;
 import java.time.LocalDateTime;
+import java.util.*;
 
 public class Hotel {
     private String name;
@@ -8,25 +7,28 @@ public class Hotel {
 
     public Hotel(String name) {
         this.name = name;
-        rooms = new ArrayList<>();
-        initializeRooms();
+        this.rooms = new ArrayList<>();
     }
 
-    private void initializeRooms() {
-        int roomNo = 1;
-        for (int i = 0; i < 50; i++) rooms.add(new Room(roomNo++, "Single", 1000));
-        for (int i = 0; i < 50; i++) rooms.add(new Room(roomNo++, "Double", 1800));
-        for (int i = 0; i < 30; i++) rooms.add(new Room(roomNo++, "Deluxe", 2500));
-        for (int i = 0; i < 20; i++) rooms.add(new Room(roomNo++, "Suite", 4000));
+    public String getName() {
+        return name;
     }
 
-    public String getName() { return name; }
-    public List<Room> getRooms() { return rooms; }
+    public List<Room> getRooms() {
+        return rooms;
+    }
 
+    public void addRoom(Room room) {
+        rooms.add(room);
+    }
+
+    // Used by ReservationSystem
     public Room getAvailableRoom(String type, LocalDateTime checkIn, LocalDateTime checkOut) {
-        for (Room r : rooms)
-            if (r.getRoomType().equals(type) && r.isAvailable(checkIn, checkOut))
+        for (Room r : rooms) {
+            if (r.getRoomType().equalsIgnoreCase(type) && !r.isBooked()) {
                 return r;
+            }
+        }
         return null;
     }
 }
